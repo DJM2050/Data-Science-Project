@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DS Portfolio — Applied Data Science Projects</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Reset & Base ──────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0a0a0f;
+      --surface:   #111118;
+      --border:    #1e1e2e;
+      --accent:    #6ee7b7;      /* emerald */
+      --accent2:   #818cf8;      /* indigo */
+      --accent3:   #fb923c;      /* orange */
+      --text:      #e2e8f0;
+      --muted:     #64748b;
+      --serif:     'DM Serif Display', Georgia, serif;
+      --sans:      'Outfit', system-ui, sans-serif;
+      --mono:      'DM Mono', 'Fira Code', monospace;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* ── Noise texture overlay ─────────────────────────────── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 999;
+      opacity: 0.6;
+    }
+
+    /* ── Grid Background ───────────────────────────────────── */
+    .grid-bg {
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(110,231,183,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(110,231,183,0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Layout ────────────────────────────────────────────── */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 2rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── Nav ───────────────────────────────────────────────── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      background: rgba(10,10,15,0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-logo {
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      color: var(--accent);
+      letter-spacing: 0.05em;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      letter-spacing: 0.04em;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+
+    /* ── Hero ──────────────────────────────────────────────── */
+    .hero {
+      padding: 14rem 0 8rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-eyebrow {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--accent);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fadeUp 0.8s ease forwards 0.2s;
+    }
+
+    .hero-title {
+      font-family: var(--serif);
+      font-size: clamp(3rem, 7vw, 6rem);
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fadeUp 0.8s ease forwards 0.4s;
+    }
+
+    .hero-title em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .hero-sub {
+      font-size: 1.1rem;
+      color: var(--muted);
+      max-width: 520px;
+      font-weight: 300;
+      opacity: 0;
+      animation: fadeUp 0.8s ease forwards 0.6s;
+      margin-bottom: 2.5rem;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 3rem;
+      opacity: 0;
+      animation: fadeUp 0.8s ease forwards 0.8s;
+    }
+
+    .stat-item {}
+    .stat-number {
+      font-family: var(--serif);
+      font-size: 2.5rem;
+      color: var(--accent);
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-top: 0.25rem;
+    }
+
+    /* Floating accent orbs */
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+    }
+    .orb-1 {
+      width: 400px; height: 400px;
+      background: rgba(110,231,183,0.07);
+      top: -100px; right: -100px;
+      animation: drift 10s ease-in-out infinite alternate;
+    }
+    .orb-2 {
+      width: 300px; height: 300px;
+      background: rgba(129,140,248,0.06);
+      bottom: 0; left: 30%;
+      animation: drift 14s ease-in-out infinite alternate-reverse;
+    }
+
+    @keyframes drift {
+      from { transform: translate(0, 0) scale(1); }
+      to   { transform: translate(30px, -20px) scale(1.05); }
+    }
+
+    /* ── Section headers ───────────────────────────────────── */
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      gap: 1.5rem;
+      margin-bottom: 3rem;
+    }
+
+    .section-label {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--accent);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    .section-title {
+      font-family: var(--serif);
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.1;
+    }
+
+    .section-line {
+      height: 1px;
+      flex: 1;
+      background: var(--border);
+    }
+
+    /* ── Project Grid ──────────────────────────────────────── */
+    #projects {
+      padding: 6rem 0;
+    }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.5px;
+      background: var(--border);
+      border: 1px solid var(--border);
+    }
+
+    .project-card {
+      background: var(--surface);
+      padding: 2.5rem;
+      position: relative;
+      overflow: hidden;
+      cursor: default;
+      transition: background 0.3s ease;
+    }
+
+    .project-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, var(--card-accent, var(--accent)) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .project-card:hover { background: #14141e; }
+    .project-card:hover::before { opacity: 0.04; }
+
+    /* Individual card accent colors */
+    .card-1 { --card-accent: #6ee7b7; }
+    .card-2 { --card-accent: #60a5fa; }
+    .card-3 { --card-accent: #f472b6; }
+    .card-4 { --card-accent: #fb923c; }
+    .card-5 { --card-accent: #a78bfa; }
+    .card-6 { --card-accent: #34d399; }
+
+    .card-number {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .card-number::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .card-icon {
+      font-size: 2rem;
+      margin-bottom: 1rem;
+      display: block;
+    }
+
+    .card-title {
+      font-family: var(--serif);
+      font-size: 1.5rem;
+      line-height: 1.2;
+      margin-bottom: 0.75rem;
+      color: var(--text);
+    }
+
+    .card-desc {
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.65;
+      margin-bottom: 1.75rem;
+    }
+
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .tag {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      padding: 0.25rem 0.65rem;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .project-card:hover .tag {
+      border-color: var(--card-accent);
+      color: var(--card-accent);
+    }
+
+    .card-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .metric {}
+    .metric-val {
+      font-family: var(--serif);
+      font-size: 1.3rem;
+      color: var(--text);
+      line-height: 1;
+    }
+    .metric-key {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 0.2rem;
+    }
+
+    /* ── Tech Stack Section ────────────────────────────────── */
+    #stack {
+      padding: 6rem 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .stack-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      margin-top: 3rem;
+    }
+
+    .stack-item {
+      background: var(--surface);
+      padding: 1.75rem 2rem;
+      transition: background 0.25s;
+    }
+    .stack-item:hover { background: #14141e; }
+
+    .stack-icon {
+      font-size: 1.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .stack-name {
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      color: var(--accent);
+      margin-bottom: 0.35rem;
+    }
+
+    .stack-desc {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* ── Setup Section ─────────────────────────────────────── */
+    #setup {
+      padding: 6rem 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .setup-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      margin-top: 3rem;
+    }
+
+    @media (max-width: 720px) {
+      .setup-grid { grid-template-columns: 1fr; gap: 2rem; }
+    }
+
+    .setup-step {
+      display: flex;
+      gap: 1.5rem;
+    }
+
+    .step-num {
+      font-family: var(--serif);
+      font-size: 3rem;
+      color: var(--border);
+      line-height: 1;
+      flex-shrink: 0;
+      width: 2rem;
+    }
+
+    .step-content {}
+    .step-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+    .step-body {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .code-block {
+      background: #0d0d16;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1.25rem 1.5rem;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--accent);
+      line-height: 1.8;
+      margin-top: 0.75rem;
+      overflow-x: auto;
+    }
+
+    .code-block .comment { color: var(--muted); }
+
+    /* ── Footer ────────────────────────────────────────────── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 3rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      z-index: 1;
+    }
+
+    .footer-logo {
+      font-family: var(--serif);
+      font-size: 1.2rem;
+      color: var(--muted);
+    }
+
+    .footer-copy {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .footer-badge {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--accent);
+      border: 1px solid rgba(110,231,183,0.3);
+      padding: 0.35rem 0.8rem;
+      border-radius: 2px;
+    }
+
+    /* ── Animations ────────────────────────────────────────── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-in {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .fade-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── Scrollbar ─────────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+    /* ── Responsive ────────────────────────────────────────── */
+    @media (max-width: 640px) {
+      .hero { padding: 10rem 0 5rem; }
+      .hero-stats { gap: 2rem; flex-wrap: wrap; }
+      .nav-links { display: none; }
+      footer { flex-direction: column; gap: 1rem; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+
+<!-- Navigation -->
+<nav>
+  <span class="nav-logo">$ ds_portfolio/</span>
+  <ul class="nav-links">
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#stack">Stack</a></li>
+    <li><a href="#setup">Setup</a></li>
+  </ul>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="container">
+    <p class="hero-eyebrow">Applied Data Science · Python · 2024</p>
+    <h1 class="hero-title">
+      Six projects.<br/>
+      <em>One portfolio.</em>
+    </h1>
+    <p class="hero-sub">
+      End-to-end data science notebooks covering classification, time series,
+      NLP, recommendation systems, and forecasting — all self-contained and reproducible.
+    </p>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-number">6</div>
+        <div class="stat-label">Projects</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">30+</div>
+        <div class="stat-label">Visualizations</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">100%</div>
+        <div class="stat-label">Reproducible</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">0</div>
+        <div class="stat-label">External APIs</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Projects -->
+<section id="projects">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-label">01 / Work</span>
+      <h2 class="section-title">Projects</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="projects-grid">
+
+      <!-- Card 1: Churn -->
+      <div class="project-card card-1 fade-in">
+        <div class="card-number">001 / churn</div>
+        <span class="card-icon">📉</span>
+        <h3 class="card-title">Customer Churn Predictor</h3>
+        <p class="card-desc">
+          Predict which customers are likely to leave using a full ML pipeline.
+          Handles class imbalance with SMOTE and quantifies business impact
+          through optimal intervention threshold analysis.
+        </p>
+        <div class="card-tags">
+          <span class="tag">Classification</span>
+          <span class="tag">SMOTE</span>
+          <span class="tag">GradientBoosting</span>
+          <span class="tag">ROC / AUC</span>
+          <span class="tag">Business Impact</span>
+        </div>
+        <div class="card-metrics">
+          <div class="metric">
+            <div class="metric-val">0.88</div>
+            <div class="metric-key">AUC Score</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">5,000</div>
+            <div class="metric-key">Customer Records</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">3</div>
+            <div class="metric-key">Models Compared</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">$∞</div>
+            <div class="metric-key">Retention Value</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: COVID -->
+      <div class="project-card card-2 fade-in">
+        <div class="card-number">002 / covid</div>
+        <span class="card-icon">🦠</span>
+        <h3 class="card-title">COVID-19 Dashboard</h3>
+        <p class="card-desc">
+          Multi-country pandemic analysis with wave detection, rolling averages,
+          and normalized per-million comparisons. Reveals how raw counts can
+          mislead without population context.
+        </p>
+        <div class="card-tags">
+          <span class="tag">Time Series</span>
+          <span class="tag">Rolling Avg</span>
+          <span class="tag">Wave Detection</span>
+          <span class="tag">Heatmaps</span>
+          <span class="tag">Log Scale</span>
+        </div>
+        <div class="card-metrics">
+          <div class="metric">
+            <div class="metric-val">5</div>
+            <div class="metric-key">Countries</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">1,000</div>
+            <div class="metric-key">Days Analyzed</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">4+</div>
+            <div class="metric-key">Waves Detected</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">8</div>
+            <div class="metric-key">Chart Types</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3: Recommender -->
+      <div class="project-card card-3 fade-in">
+        <div class="card-number">003 / recommender</div>
+        <span class="card-icon">🎬</span>
+        <h3 class="card-title">Movie Recommender System</h3>
+        <p class="card-desc">
+          Hybrid recommendation engine combining TF-IDF content similarity
+          with SVD matrix factorization. Decomposes a 2,000×500 user-item
+          matrix into 50 latent factors.
+        </p>
+        <div class="card-tags">
+          <span class="tag">TF-IDF</span>
+          <span class="tag">Cosine Similarity</span>
+          <span class="tag">SVD</span>
+          <span class="tag">Collaborative Filtering</span>
+          <span class="tag">RMSE</span>
+        </div>
+        <div class="card-metrics">
+          <div class="metric">
+            <div class="metric-val">0.85</div>
+            <div class="metric-key">RMSE</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">80K</div>
+            <div class="metric-key">Ratings</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">500</div>
+            <div class="metric-key">Movies</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">50</div>
+            <div class="metric-key">Latent Factors</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 4: Housing -->
+      <div class="project-card card-4 fade-in">
+        <div class="card-number">004 / housing</div>
+        <span class="card-icon">🏠</span>
+        <h3 class="card-title">Housing Price Prediction</h3>
+        <p class="card-desc">
+          Ames-style regression with advanced feature engineering —
+          neighborhood multipliers, quality×condition interaction terms,
+          and log-transformed targets. Evaluated with 5-fold CV.
+        </p>
+        <div class="card-tags">
+          <span class="tag">Regression</span>
+          <span class="tag">Feature Engineering</span>
+          <span class="tag">Ridge / Lasso</span>
+          <span class="tag">GBM</span>
+          <span class="tag">Cross-Validation</span>
+        </div>
+        <div class="card-metrics">
+          <div class="metric">
+            <div class="metric-val">0.93</div>
+            <div class="metric-key">R² Score</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">3,000</div>
+            <div class="metric-key">Properties</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">4</div>
+            <div class="metric-key">Models</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">35+</div>
+            <div class="metric-key">Features</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 5: Sentiment -->
+      <div class="project-card card-5 fade-in">
+        <div class="card-number">005 / sentiment</div>
+        <span class="card-icon">💬</span>
+        <h3 class="card-title">Sentiment Analysis</h3>
+        <p class="card-desc">
+          Full NLP pipeline from raw text to classified sentiment.
+          Compares rule-based VADER against TF-IDF + ML classifiers.
+          Visualizes top discriminative features per class.
+        </p>
+        <div class="card-tags">
+          <span class="tag">NLP</span>
+          <span class="tag">TF-IDF</span>
+          <span class="tag">VADER</span>
+          <span class="tag">LinearSVC</span>
+          <span class="tag">Word Cloud</span>
+        </div>
+        <div class="card-metrics">
+          <div class="metric">
+            <div class="metric-val">91%</div>
+            <div class="metric-key">Accuracy</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">5,000</div>
+            <div class="metric-key">Reviews</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">3</div>
+            <div class="metric-key">Classes</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">6</div>
+            <div class="metric-key">Categories</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 6: Stocks -->
+      <div class="project-card card-6 fade-in">
+        <div class="card-number">006 / stocks</div>
+        <span class="card-icon">📈</span>
+        <h3 class="card-title">Stock Price Forecasting</h3>
+        <p class="card-desc">
+          Technical indicator engineering (RSI, MACD, Bollinger Bands)
+          combined with lag-feature ML models. Uses strict walk-forward
+          validation to prevent look-ahead bias.
+        </p>
+        <div class="card-tags">
+          <span class="tag">GBM Simulation</span>
+          <span class="tag">RSI / MACD</span>
+          <span class="tag">Lag Features</span>
+          <span class="tag">Walk-Forward</span>
+          <span class="tag">MAPE</span>
+        </div>
+        <div class="card-metrics">
+          <div class="metric">
+            <div class="metric-val">56%</div>
+            <div class="metric-key">Directional Acc.</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">1,260</div>
+            <div class="metric-key">Trading Days</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">15+</div>
+            <div class="metric-key">Indicators</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">3</div>
+            <div class="metric-key">Stocks Modeled</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- Tech Stack -->
+<section id="stack">
+  <div class="container">
+    <div class="section-header fade-in">
+      <span class="section-label">02 / Tools</span>
+      <h2 class="section-title">Tech Stack</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="stack-grid">
+      <div class="stack-item fade-in">
+        <div class="stack-icon">🐼</div>
+        <div class="stack-name">pandas</div>
+        <div class="stack-desc">Data wrangling, time series, group aggregations</div>
+      </div>
+      <div class="stack-item fade-in">
+        <div class="stack-icon">🔢</div>
+        <div class="stack-name">numpy</div>
+        <div class="stack-desc">Numerical computing, GBM simulation, matrix ops</div>
+      </div>
+      <div class="stack-item fade-in">
+        <div class="stack-icon">📊</div>
+        <div class="stack-name">matplotlib</div>
+        <div class="stack-desc">Multi-panel dashboards, time series, custom charts</div>
+      </div>
+      <div class="stack-item fade-in">
+        <div class="stack-icon">🎨</div>
+        <div class="stack-name">seaborn</div>
+        <div class="stack-desc">Statistical plots, heatmaps, distribution analysis</div>
+      </div>
+      <div class="stack-item fade-in">
+        <div class="stack-icon">🤖</div>
+        <div class="stack-name">scikit-learn</div>
+        <div class="stack-desc">ML pipelines, preprocessing, model evaluation</div>
+      </div>
+      <div class="stack-item fade-in">
+        <div class="stack-icon">⚗️</div>
+        <div class="stack-name">scipy</div>
+        <div class="stack-desc">Signal processing, peak detection, statistics</div>
+      </div>
+      <div class="stack-item fade-in">
+        <div class="stack-icon">⚖️</div>
+        <div class="stack-name">imbalanced-learn</div>
+        <div class="stack-desc">SMOTE oversampling for class imbalance handling</div>
+      </div>
+      <div class="stack-item fade-in">
+        <div class="stack-icon">💭</div>
+        <div class="stack-name">vaderSentiment</div>
+        <div class="stack-desc">Rule-based lexicon NLP baseline</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Setup -->
+<section id="setup">
+  <div class="container">
+    <div class="section-header fade-in">
+      <span class="section-label">03 / Start</span>
+      <h2 class="section-title">Get Running</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="setup-grid">
+      <div>
+        <div class="setup-step fade-in">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <div class="step-title">Clone the repository</div>
+            <div class="step-body">Download or clone this portfolio to your local machine.</div>
+            <div class="code-block">
+              git clone https://github.com/you/ds-portfolio<br/>
+              cd ds-portfolio
+            </div>
+          </div>
+        </div>
+        <br/>
+        <div class="setup-step fade-in">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <div class="step-title">Install dependencies</div>
+            <div class="step-body">All packages are pinned in requirements.txt for reproducibility.</div>
+            <div class="code-block">
+              pip install -r requirements.txt
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="setup-step fade-in">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <div class="step-title">Launch Jupyter</div>
+            <div class="step-body">Open any notebook and run all cells top to bottom. No configuration needed — all data is generated in-notebook.</div>
+            <div class="code-block">
+              jupyter notebook<br/>
+              <span class="comment"># or for JupyterLab</span><br/>
+              jupyter lab
+            </div>
+          </div>
+        </div>
+        <br/>
+        <div class="setup-step fade-in">
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <div class="step-title">Explore the notebooks</div>
+            <div class="step-body">Each project folder is self-contained. Start with the README in any directory for context.</div>
+            <div class="code-block">
+              <span class="comment"># Project structure</span><br/>
+              churn/   → customer_churn_predictor.ipynb<br/>
+              covid/   → covid19_dashboard.ipynb<br/>
+              housing/ → housing_price_prediction.ipynb<br/>
+              recommender/ → movie_recommender.ipynb<br/>
+              sentiment/   → sentiment_analysis.ipynb<br/>
+              stocks/  → stock_price_forecasting.ipynb
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <span class="footer-logo">Data Science Portfolio</span>
+  <span class="footer-copy">Built with Python · Jupyter · open source tools</span>
+  <span class="footer-badge">v1.0 · 2024</span>
+</footer>
+
+<script>
+  // Intersection Observer for scroll-based animations
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => {
+          entry.target.classList.add('visible');
+        }, (entry.target.dataset.delay || 0) * 120);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.08 });
+
+  document.querySelectorAll('.fade-in').forEach((el, i) => {
+    el.dataset.delay = i % 6;
+    observer.observe(el);
+  });
+
+  // Active nav link on scroll
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-links a');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => {
+      if (window.scrollY >= s.offsetTop - 200) current = s.id;
+    });
+    navLinks.forEach(a => {
+      a.style.color = a.getAttribute('href') === `#${current}`
+        ? 'var(--accent)' : '';
+    });
+  });
+</script>
+
+</body>
+</html>
