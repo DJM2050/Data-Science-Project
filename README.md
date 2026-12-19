@@ -1,5 +1,7 @@
 # Data Science & Applied Machine Learning Portfolio
 
+<p align="center"><img src="assets/data-science-banner.svg" alt="Data Science and Applied Machine Learning portfolio banner" width="100%"/></p>
+
 <p align="center">
   <img src="https://img.shields.io/badge/Portfolio-Data%20Science-276749?style=for-the-badge" alt="Data Science portfolio" />
   <img src="https://img.shields.io/badge/Projects-6-176B87?style=for-the-badge" alt="Six projects" />
