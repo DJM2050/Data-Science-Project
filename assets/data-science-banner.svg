@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-labelledby="title desc">
+<title id="title">Data science and applied machine learning portfolio</title><desc id="desc">Navy and teal abstract data pipeline illustration with analytical chart motifs.</desc>
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#101d35"/><stop offset="1" stop-color="#173b52"/></linearGradient><linearGradient id="accent"><stop stop-color="#4dd0c8"/><stop offset="1" stop-color="#72a7ff"/></linearGradient></defs>
+<rect width="1200" height="300" rx="24" fill="url(#bg)"/>
+<g opacity=".18" stroke="#a7d7e8"><path d="M0 60H1200M0 120H1200M0 180H1200M0 240H1200M100 0V300M200 0V300M300 0V300M400 0V300M500 0V300M600 0V300M700 0V300M800 0V300M900 0V300M1000 0V300M1100 0V300"/></g>
+<g fill="none" stroke="url(#accent)" stroke-width="5" stroke-linecap="round"><path d="M720 85H820L880 145H1010"/><path d="M720 150H830L890 210H1060"/><path d="M720 215H820L870 165"/></g>
+<g fill="#152e49" stroke="#6de0d5" stroke-width="3"><rect x="660" y="60" width="110" height="50" rx="12"/><rect x="810" y="125" width="110" height="50" rx="12"/><rect x="1010" y="120" width="120" height="50" rx="12"/></g>
+<g fill="#d7f7f2"><circle cx="715" cy="85" r="7"/><circle cx="865" cy="150" r="7"/><circle cx="1070" cy="145" r="7"/></g>
+<g transform="translate(900 195)" fill="none" stroke="#78aefc" stroke-width="4"><path d="M0 65V0M0 65H240"/><rect x="22" y="34" width="24" height="31" rx="4"/><rect x="68" y="18" width="24" height="47" rx="4"/><rect x="114" y="6" width="24" height="59" rx="4"/><path d="M18 24L77 9L126 18L190 -5"/></g>
+<text x="72" y="112" fill="#fff" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="42" font-weight="700">DATA SCIENCE</text><text x="72" y="164" fill="#7fe0d6" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="25" font-weight="600">Applied machine learning · Analytics · Experimentation</text><text x="72" y="215" fill="#c5d5e6" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="18">Six reproducible notebook projects · Synthetic datasets · Evidence-led evaluation</text>
+</svg>
